@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CLC Mix & QC Pro — Kalkulator Bata Ringan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #050811;
+            --card-glass: rgba(13, 20, 38, 0.78);
+            --card-border: rgba(148, 163, 184, 0.15);
+            --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Aurora Mesh Background */
+        .aurora-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .aurora-orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(85px);
+            opacity: 0.32;
+            will-change: transform;
+            animation: orbDrift 18s var(--ease-fluid) infinite alternate;
+        }
+        .aurora-orb-1 {
+            width: 340px; height: 340px;
+            top: -80px; left: -60px;
+            background: radial-gradient(circle, rgba(245,158,11,0.45), transparent 70%);
+        }
+        .aurora-orb-2 {
+            width: 380px; height: 380px;
+            top: 15%; right: -100px;
+            background: radial-gradient(circle, rgba(6,182,212,0.42), transparent 70%);
+            animation-delay: -6s;
+        }
+        .aurora-orb-3 {
+            width: 320px; height: 320px;
+            bottom: -60px; left: 25%;
+            background: radial-gradient(circle, rgba(16,185,129,0.32), transparent 70%);
+            animation-delay: -12s;
+        }
+        @keyframes orbDrift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(24px, 18px, 0) scale(1.06); }
+            100% { transform: translate3d(-16px, 30px, 0) scale(0.96); }
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-card-interactive {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.32s var(--ease-spring), border-color 0.25s ease;
+        }
+        .glass-card-interactive:active {
+            transform: scale3d(0.97, 0.97, 1);
+        }
+
+        /* Sliding Pill Tab Indicator */
+        #tab-pill-indicator {
+            transition: transform 0.38s var(--ease-spring);
+            will-change: transform;
+        }
+
+        .tab-slide-right {
+            animation: slideFromRight 0.34s var(--ease-fluid) forwards;
+        }
+        .tab-slide-left {
+            animation: slideFromLeft 0.34s var(--ease-fluid) forwards;
+        }
+        @keyframes slideFromRight {
+            from { opacity: 0; transform: translate3d(18px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @keyframes slideFromLeft {
+            from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        /* Custom Touch-Friendly Range Slider */
+        input[type="range"].fluid-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0ea5e9 0%, #38bdf8 50%, rgba(30, 41, 59, 0.95) 50%);
+            outline: none;
+            touch-action: pan-x;
+            cursor: pointer;
+        }
+        input[type="range"].fluid-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7dd3fc, #0284c7);
+            border: 2.5px solid #f8fafc;
+            box-shadow: 0 2px 12px rgba(56, 189, 248, 0.85);
+            cursor: pointer;
+            transition: transform 0.2s var(--ease-spring);
+        }
+        input[type="range"].fluid-slider:active::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+        input[type="range"].fluid-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7dd3fc, #0284c7);
+            border: 2.5px solid #f8fafc;
+            box-shadow: 0 2px 12px rgba(56, 189, 248, 0.85);
+            cursor: pointer;
+        }
+
+        .font-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .sop-step-card {
+            transition: transform 0.28s var(--ease-spring), background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .sop-step-card:active {
+            transform: scale3d(0.98, 0.98, 1);
+        }
+        .sop-step-card.is-done {
+            border-color: rgba(16, 185, 129, 0.45);
+            background-color: rgba(6, 78, 59, 0.25);
+        }
+
+        .svg-gauge-arc {
+            transition: stroke-dashoffset 0.55s var(--ease-fluid), stroke 0.35s ease;
+        }
+        .svg-needle-group {
+            transition: transform 0.55s var(--ease-spring);
+            transform-origin: 100px 92px;
+        }
+
+        @media print {
+            body { background: #ffffff !important; color: #0f172a !important; padding-bottom: 0 !important; }
+            .aurora-bg, .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .mobile-tab-panel { display: block !important; opacity: 1 !important; transform: none !important; }
+            .glass-panel { background: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-950 pb-24 md:pb-10">
+
+    <!-- Ambient Aurora Background -->
+    <div class="aurora-bg" aria-hidden="true">
+        <div class="aurora-orb aurora-orb-1"></div>
+        <div class="aurora-orb aurora-orb-2"></div>
+        <div class="aurora-orb aurora-orb-3"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 transform translate-y-24 scale-95 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900/95 backdrop-blur-2xl text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-500/45 flex items-center justify-center md:justify-start gap-3 max-w-md mx-auto">
+            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            </span>
+            <span id="toast-msg" class="text-xs sm:text-sm font-semibold tracking-tight">Berhasil disalin ke clipboard!</span>
+        </div>
+    </div>
+
+    <!-- Top Glass Navigation Header -->
+    <header class="sticky top-0 z-40 bg-slate-950/88 backdrop-blur-xl border-b border-slate-800/80 no-print">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-amber-600 text-slate-950 flex items-center justify-center font-extrabold shadow-lg shadow-amber-500/20 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                    <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">CLC Mix & QC Pro</h1>
+                        <span class="hidden sm:inline-flex text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">v3.2</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 font-medium truncate hidden sm:block">Kalkulator Adonan Bata Ringan & Validasi Lapangan</p>
+                </div>
+            </div>
+
+            <!-- Desktop Action Buttons -->
+            <div class="hidden md:flex items-center gap-2">
+                <button type="button" id="btnResetDesktop" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold border border-slate-700/80 transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>Reset</span>
+                </button>
+                <button type="button" id="btnPrintDesktop" class="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold border border-slate-700/80 transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>Cetak</span>
+                </button>
+                <button type="button" id="btnCopyWaDesktop" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                    <span>Salin Laporan WA</span>
+                </button>
+            </div>
+
+            <!-- Live Dry Weight Pill on Mobile Header -->
+            <div class="md:hidden flex items-center gap-1.5 bg-slate-900/90 px-2.5 py-1 rounded-xl border border-amber-500/30 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                <span class="text-[10px] text-slate-400 font-semibold">Kering:</span>
+                <span id="headerTotalDryMobile" class="font-num text-xs font-extrabold text-amber-400">475,0 kg</span>
+            </div>
+        </div>
+
+        <!-- Mobile 3-Tab Segmented Control -->
+        <div class="md:hidden px-3 pb-2.5 pt-0.5">
+            <div class="relative grid grid-cols-3 bg-slate-900/95 p-1 rounded-xl border border-slate-800/90 shadow-inner" role="tablist">
+                <div id="tab-pill-indicator" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-0.25rem)] rounded-lg bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 shadow-lg shadow-amber-500/25 pointer-events-none" style="transform: translate3d(0%, 0, 0);"></div>
+
+                <button type="button" data-tab="takaran" id="tab-btn-takaran" role="tab" aria-selected="true"
+                    class="mobile-tab-btn relative z-10 py-1.5 px-2 rounded-lg text-xs font-extrabold transition-colors duration-200 flex items-center justify-center gap-1 text-slate-950 cursor-pointer touch-manipulation">
+                    <span>1. Takaran</span>
+                </button>
+                <button type="button" data-tab="mixing" id="tab-btn-mixing" role="tab" aria-selected="false"
+                    class="mobile-tab-btn relative z-10 py-1.5 px-2 rounded-lg text-xs font-bold transition-colors duration-200 flex items-center justify-center gap-1 text-slate-300 cursor-pointer touch-manipulation">
+                    <span>2. Mixing</span>
+                    <span id="mixingBadgeCount" class="font-num text-[10px] px-1.5 py-0.2 rounded-md bg-slate-800/80 text-slate-300">0/6</span>
+                </button>
+                <button type="button" data-tab="qc" id="tab-btn-qc" role="tab" aria-selected="false"
+                    class="mobile-tab-btn relative z-10 py-1.5 px-2 rounded-lg text-xs font-bold transition-colors duration-200 flex items-center justify-center gap-1.5 text-slate-300 cursor-pointer touch-manipulation">
+                    <span>3. Cek QC</span>
+                    <span id="qcTabDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print-Only Header -->
+    <div class="hidden print-only max-w-7xl mx-auto px-4 pt-4 pb-2 border-b-2 border-slate-900 mb-3">
+        <div class="flex justify-between items-end">
+            <div>
+                <h1 class="text-lg font-extrabold uppercase">Lembar Kerja Mix Design & QC Bata Ringan (CLC)</h1>
+                <p class="text-xs text-slate-600">Proporsi Material, Larutan Foam Agent 1:40 & Validasi Timbangan 1 Liter</p>
+            </div>
+            <div class="text-right text-xs font-mono" id="print-timestamp"></div>
+        </div>
+    </div>
+
+    <!-- Main Responsive Grid -->
+    <main id="swipeContainer" class="max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+
+        <!-- =================================================================== -->
+        <!-- TAB 1 (MOBILE) / KOLOM KIRI (DESKTOP): INPUT & TAKARAN MATERIAL     -->
+        <!-- =================================================================== -->
+        <section id="panel-takaran" class="mobile-tab-panel md:col-span-5 space-y-3 sm:space-y-4">
+
+            <!-- Card 01: Parameter Target Adonan -->
+            <div class="glass-panel rounded-2xl p-3.5 sm:p-4">
+                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-800/80">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono font-extrabold text-xs flex items-center justify-center">01</span>
+                        <h2 class="font-bold text-slate-100 text-xs sm:text-sm">Parameter Target Adonan</h2>
+                    </div>
+                    <span id="volumeEquivalent" class="text-[11px] font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-500/30 px-2 py-0.5 rounded-md">= 0,500 m³</span>
+                </div>
+
+                <!-- Row 1: Volume Target & Target BJ -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="volumeInput" class="block text-[11px] font-bold text-slate-400 mb-1">Volume Target</label>
+                        <div class="flex rounded-xl overflow-hidden bg-slate-900/90 border border-slate-700/80 focus-within:border-amber-400 transition">
+                            <input type="number" id="volumeInput" value="500" min="1" step="any"
+                                class="w-full px-2.5 py-1.5 bg-transparent font-num font-extrabold text-sm sm:text-base text-white focus:outline-none">
+                            <select id="volumeUnit" class="bg-slate-800 px-2 py-1.5 font-bold text-xs text-slate-200 border-l border-slate-700 focus:outline-none cursor-pointer">
+                                <option value="liter" selected>Ltr</option>
+                                <option value="m3">m³</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="densityInput" class="text-[11px] font-bold text-slate-400">Target BJ</label>
+                            <span id="densityEquivalent" class="text-[10px] font-mono font-bold text-emerald-400">950 gr/L</span>
+                        </div>
+                        <div class="flex rounded-xl overflow-hidden bg-slate-900/90 border border-slate-700/80 focus-within:border-amber-400 transition">
+                            <input type="number" id="densityInput" value="0.95" min="0.3" max="2.5" step="0.01"
+                                class="w-full px-2.5 py-1.5 bg-transparent font-num font-extrabold text-sm sm:text-base text-white focus:outline-none">
+                            <select id="densityUnit" class="bg-slate-800 px-1.5 py-1.5 font-bold text-[11px] text-slate-200 border-l border-slate-700 focus:outline-none cursor-pointer">
+                                <option value="kgL" selected>kg/L</option>
+                                <option value="grL">gr/L</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Presets: Volume & BJ -->
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mt-2.5 no-print">
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-vol="250" class="preset-vol-btn text-[11px] px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">250L</button>
+                        <button type="button" data-vol="500" class="preset-vol-btn text-[11px] px-2 py-1 rounded-lg bg-amber-500/25 font-mono font-extrabold text-amber-300 border border-amber-400/60 transition active:scale-95 cursor-pointer">500L</button>
+                        <button type="button" data-vol="750" class="preset-vol-btn text-[11px] px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">750L</button>
+                        <button type="button" data-vol="1000" class="preset-vol-btn text-[11px] px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">1000L</button>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-bj="0.93" class="preset-bj-btn text-[11px] px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">0.93</button>
+                        <button type="button" data-bj="0.94" class="preset-bj-btn text-[11px] px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">0.94</button>
+                        <button type="button" data-bj="0.95" class="preset-bj-btn text-[11px] px-1.5 py-1 rounded-lg bg-emerald-500/25 font-mono font-extrabold text-emerald-300 border border-emerald-400/60 transition active:scale-95 cursor-pointer">0.95</button>
+                    </div>
+                </div>
+
+                <!-- Row 2: Rasio Semen : Pasir & Beston (% Semen) -->
+                <div class="grid grid-cols-12 gap-2.5 mt-3 pt-2.5 border-t border-slate-800/80 items-start">
+                    <div class="col-span-7">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-[11px] font-bold text-slate-400">Rasio Semen : Pasir</label>
+                            <span id="ratioTotalBadge" class="text-[10px] font-mono font-bold text-amber-400">÷ 3</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="cementRatio" value="1" min="0.5" step="0.1"
+                                class="w-full px-2 py-1 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-amber-400 font-num font-bold text-sm text-center text-white focus:outline-none">
+                            <span class="font-extrabold text-slate-500">:</span>
+                            <input type="number" id="sandRatio" value="2" min="0" step="0.1"
+                                class="w-full px-2 py-1 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-amber-400 font-num font-bold text-sm text-center text-white focus:outline-none">
+                        </div>
+                        <div class="flex gap-1 mt-1.5 no-print">
+                            <button type="button" data-ratio-s="1.5" class="preset-ratio-btn flex-1 text-[10px] py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 font-mono text-slate-300 border border-slate-700/60 cursor-pointer">1:1.5</button>
+                            <button type="button" data-ratio-s="2" class="preset-ratio-btn flex-1 text-[10px] py-0.5 rounded bg-amber-500/25 font-mono font-extrabold text-amber-300 border border-amber-400/60 cursor-pointer">1:2</button>
+                            <button type="button" data-ratio-s="2.5" class="preset-ratio-btn flex-1 text-[10px] py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 font-mono text-slate-300 border border-slate-700/60 cursor-pointer">1:2.5</button>
+                            <button type="button" data-ratio-s="3" class="preset-ratio-btn flex-1 text-[10px] py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 font-mono text-slate-300 border border-slate-700/60 cursor-pointer">1:3</button>
+                        </div>
+                    </div>
+
+                    <div class="col-span-5">
+                        <label for="bestonPercentInput" class="block text-[11px] font-bold text-slate-400 mb-1">Beston (% Semen)</label>
+                        <div class="relative">
+                            <input type="number" id="bestonPercentInput" value="0.5" min="0" max="5" step="0.05"
+                                class="w-full px-2.5 py-1 pr-6 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-purple-400 font-num font-bold text-sm text-right text-purple-300 focus:outline-none">
+                            <span class="absolute right-2 top-1.5 text-xs font-bold text-slate-500">%</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-1.5 text-right font-mono">Std: 0.5% × Semen</p>
+                    </div>
+                </div>
+
+                <!-- Row 3: Air Adukan (40-60% Semen) - Anti-Swipe Conflict + 5 Quick Presets -->
+                <div class="mt-3 pt-2.5 border-t border-slate-800/80" data-no-swipe="true">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <label for="waterPercentSlider" class="text-[11px] font-bold text-slate-300">Air Adukan <span class="text-slate-500 font-normal">(40–60% Semen)</span></label>
+                        <div class="flex items-center gap-1 bg-sky-950/90 border border-sky-400/50 px-2.5 py-0.5 rounded-lg shadow-inner">
+                            <input type="number" id="waterPercentInput" value="50" min="30" max="80" step="1"
+                                oninput="updateWaterSlider(this.value)" onchange="updateWaterSlider(this.value)"
+                                class="w-9 bg-transparent font-num font-extrabold text-xs text-right text-sky-300 focus:outline-none">
+                            <span class="text-xs font-bold text-sky-400">%</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider with direct inline oninput & onchange + data-no-swipe -->
+                    <div class="py-1" data-no-swipe="true">
+                        <input type="range" id="waterPercentSlider" value="50" min="40" max="60" step="1"
+                            data-no-swipe="true"
+                            oninput="updateWaterSlider(this.value)"
+                            onchange="updateWaterSlider(this.value)"
+                            class="fluid-slider w-full no-print">
+                    </div>
+
+                    <!-- 5 Quick Preset Buttons for Air Adukan -->
+                    <div class="grid grid-cols-5 gap-1.5 mt-2 no-print" data-no-swipe="true">
+                        <button type="button" data-water-pct="40" onclick="updateWaterSlider(40)" class="preset-water-btn py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-num text-[11px] font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">40%</button>
+                        <button type="button" data-water-pct="45" onclick="updateWaterSlider(45)" class="preset-water-btn py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-num text-[11px] font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">45%</button>
+                        <button type="button" data-water-pct="50" onclick="updateWaterSlider(50)" class="preset-water-btn py-1 rounded-lg bg-sky-500/25 font-num text-[11px] font-extrabold text-sky-300 border border-sky-400/60 transition active:scale-95 cursor-pointer">50%</button>
+                        <button type="button" data-water-pct="55" onclick="updateWaterSlider(55)" class="preset-water-btn py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-num text-[11px] font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">55%</button>
+                        <button type="button" data-water-pct="60" onclick="updateWaterSlider(60)" class="preset-water-btn py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-num text-[11px] font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer">60%</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Total Berat Kering & Canvas Liquid/Foam Reactor -->
+            <div class="glass-panel rounded-2xl p-3.5 relative overflow-hidden">
+                <div class="flex items-center justify-between gap-3.5 relative z-10">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                            <span class="text-[10px] uppercase tracking-wider font-extrabold text-amber-400">Total Berat Kering</span>
+                            <span class="text-[10px] font-mono text-slate-400" id="dryWeightFormula">(500L × 0.95)</span>
+                        </div>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="totalDryWeight" class="font-num text-2xl sm:text-3xl font-extrabold text-white tracking-tight">475,00</span>
+                            <span class="text-xs font-bold text-slate-400">kg</span>
+                        </div>
+
+                        <div class="mt-2.5">
+                            <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden flex p-0.5 gap-0.5 border border-slate-700/50">
+                                <div id="barCement" class="h-full bg-gradient-to-r from-blue-500 to-indigo-400 rounded-l-full" style="width: 33.3%; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+                                <div id="barSand" class="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-r-full" style="width: 66.7%; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1.5">
+                                <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-blue-400 inline-block"></i>Semen <strong id="pctCementLabel" class="text-slate-200">33%</strong></span>
+                                <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i>Pasir <strong id="pctSandLabel" class="text-slate-200">67%</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canvas CLC Reactor Chamber -->
+                    <div class="w-20 h-22 rounded-2xl bg-slate-950/90 border border-cyan-500/35 relative overflow-hidden shrink-0 shadow-[inset_0_0_20px_rgba(6,182,212,0.18)]">
+                        <canvas id="clcReactorCanvas" class="w-full h-full block"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-[9px] font-mono font-extrabold text-cyan-200 uppercase tracking-widest bg-slate-950/65 px-1.5 py-0.5 rounded border border-cyan-500/20">CLC</span>
+                            <span id="tankDensityBadge" class="font-num text-xs font-extrabold text-white drop-shadow mt-0.5">0,95</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2x2 Material Output Grid: 1. Semen, 2. Pasir, 3. Air, 4. Chemical Beston -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <!-- 1. SEMEN -->
+                <div class="glass-panel glass-card-interactive rounded-2xl p-3">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wide text-blue-300">1. Semen</span>
+                        <span id="cementBags" class="font-num text-[10px] font-bold text-blue-200 bg-blue-500/20 border border-blue-400/30 px-1.5 py-0.5 rounded-md truncate">3,96 Zak</span>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1">
+                        <span id="cementKg" class="font-num text-xl sm:text-2xl font-extrabold text-white">158,33</span>
+                        <span class="text-xs font-bold text-slate-400">kg</span>
+                    </div>
+                    <p id="cementFormula" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">475 ÷ 3 × 1</p>
+                </div>
+
+                <!-- 2. PASIR -->
+                <div class="glass-panel glass-card-interactive rounded-2xl p-3">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wide text-amber-300">2. Pasir</span>
+                        <span id="sandM3" class="font-num text-[10px] font-bold text-amber-200 bg-amber-500/20 border border-amber-400/30 px-1.5 py-0.5 rounded-md truncate">0,226 m³</span>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1">
+                        <span id="sandKg" class="font-num text-xl sm:text-2xl font-extrabold text-white">316,67</span>
+                        <span class="text-xs font-bold text-slate-400">kg</span>
+                    </div>
+                    <p id="sandFormula" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">475 ÷ 3 × 2</p>
+                </div>
+
+                <!-- 3. AIR ADUKAN -->
+                <div class="glass-panel glass-card-interactive rounded-2xl p-3">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wide text-sky-300">3. Air</span>
+                        <span id="waterRange" class="font-num text-[10px] font-semibold text-sky-200/80 bg-sky-500/15 px-1.5 py-0.5 rounded-md truncate">63–95 L</span>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1">
+                        <span id="waterLiters" class="font-num text-xl sm:text-2xl font-extrabold text-sky-300">79,17</span>
+                        <span class="text-xs font-bold text-slate-400">Liter</span>
+                    </div>
+                    <p id="waterFormula" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">50% × 158,33 kg</p>
+                </div>
+
+                <!-- 4. CHEMICAL BESTON -->
+                <div class="glass-panel glass-card-interactive rounded-2xl p-3">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wide text-purple-300">4. Beston</span>
+                        <span id="bestonKg" class="font-num text-[10px] font-bold text-purple-200 bg-purple-500/20 border border-purple-400/30 px-1.5 py-0.5 rounded-md truncate">0,792 kg</span>
+                    </div>
+                    <div class="mt-1.5 flex items-baseline gap-1">
+                        <span id="bestonGrams" class="font-num text-xl sm:text-2xl font-extrabold text-purple-300">791,7</span>
+                        <span class="text-xs font-bold text-slate-400">gram</span>
+                    </div>
+                    <p id="bestonFormula" class="text-[10px] font-mono text-slate-400 mt-0.5 truncate">0,5% × 158,33 kg</p>
+                </div>
+            </div>
+
+            <!-- 5. Card Larutan Foam Agent (1 : 40) -->
+            <div class="glass-panel rounded-2xl p-3.5">
+                <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-800/80">
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono font-extrabold text-xs flex items-center justify-center">5</span>
+                        <h2 class="font-bold text-slate-100 text-xs sm:text-sm">Larutan Foam Agent</h2>
+                    </div>
+                    <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">1 : <span id="foamRatioLabel">40</span></span>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2 items-center">
+                    <div class="col-span-3">
+                        <label for="foamAgentLiters" class="block text-[10px] font-bold text-slate-400 mb-1">Biang (L)</label>
+                        <input type="number" id="foamAgentLiters" value="1" min="0.1" step="0.1"
+                            class="w-full px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 font-num font-bold text-sm text-center text-white focus:outline-none">
+                    </div>
+                    <div class="col-span-3">
+                        <label for="foamDilutionRatio" class="block text-[10px] font-bold text-slate-400 mb-1">Air (L)</label>
+                        <input type="number" id="foamDilutionRatio" value="40" min="10" max="80" step="1"
+                            class="w-full px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 font-num font-bold text-sm text-center text-white focus:outline-none">
+                    </div>
+                    <div class="col-span-6 bg-cyan-950/60 border border-cyan-500/30 rounded-xl px-2.5 py-1.5">
+                        <div class="flex justify-between text-[10px] text-cyan-200/80 font-medium">
+                            <span>Air: <strong id="foamWaterResult" class="font-num text-white">40,0 L</strong></span>
+                            <span>Total:</span>
+                        </div>
+                        <div id="foamTotalSolution" class="font-num font-extrabold text-sm sm:text-base text-cyan-300 leading-tight mt-0.5">41,00 Liter</div>
+                    </div>
+                </div>
+
+                <div class="mt-2 bg-slate-900/85 px-2.5 py-2 rounded-xl border border-cyan-500/20 space-y-1">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400">Est. Volume Busa Foam:</span>
+                        <span id="estFoamOutputLiters" class="font-num font-extrabold text-cyan-300">260 Liter</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400">Est. Larutan 1:<span id="foamRatioSubLabel">40</span> Dibutuhkan:</span>
+                        <span id="estFoamBatchNeeded" class="font-num font-bold text-emerald-300">± 13,0 L (0,32 L biang)</span>
+                    </div>
+                </div>
+
+                <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 px-1">
+                    <span>Patokan takaran kecil (100 ml):</span>
+                    <span id="foamSmallBatch" class="font-num font-bold text-cyan-300">100 ml + 4,00 L Air</span>
+                </div>
+            </div>
+
+            <!-- Accordion Pengaturan Zak Semen & BJ Pasir -->
+            <div class="glass-panel rounded-xl px-3.5 py-2.5 no-print">
+                <details class="group">
+                    <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-xs text-slate-300">
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <span>Pengaturan Kemasan Zak & BJ Pasir</span>
+                        </span>
+                        <span class="text-[10px] text-amber-400 group-open:rotate-180 transition-transform duration-200">▼</span>
+                    </summary>
+                    <div class="mt-2.5 pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="cementBagWeight" class="block text-[10px] font-bold text-slate-400 mb-1">Berat 1 Zak Semen</label>
+                            <select id="cementBagWeight" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                                <option value="40" selected>40 kg / Zak</option>
+                                <option value="50">50 kg / Zak</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sandBulkDensity" class="block text-[10px] font-bold text-slate-400 mb-1">BJ Pasir (kg/m³)</label>
+                            <input type="number" id="sandBulkDensity" value="1400" min="1000" max="1800" step="50"
+                                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 font-num font-bold text-xs text-white">
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Mobile Next Step Button -->
+            <div class="md:hidden no-print">
+                <button type="button" data-goto-tab="mixing" class="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 active:scale-[0.98] text-amber-300 border border-amber-500/30 text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
+                    <span>Lanjut ke 2. Alur Mixing (6 Tahap)</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2 & 3 (MOBILE) / KOLOM KANAN (DESKTOP): ALUR MIXING & CEK QC    -->
+        <!-- =================================================================== -->
+        <section class="md:col-span-7 space-y-4">
+
+            <!-- TAB 2: INTERACTIVE ALUR MIXING (6 TAHAP) -->
+            <div id="panel-mixing" class="mobile-tab-panel hidden md:block glass-panel rounded-2xl p-3.5 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono font-extrabold text-xs flex items-center justify-center">02</span>
+                            <h2 class="font-extrabold text-white text-sm sm:text-base">Alur Mixing & Tuang Foam</h2>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Ketuk setiap tahap setelah selesai dimasukkan ke mixer</p>
+                    </div>
+                    <button type="button" id="btnResetChecklist" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-lg transition active:scale-95 no-print cursor-pointer">Reset</button>
+                </div>
+
+                <!-- Mixing Progress Bar -->
+                <div class="mb-3.5 bg-slate-900/85 p-2.5 rounded-xl border border-slate-800/90">
+                    <div class="flex justify-between items-center text-[11px] mb-1.5">
+                        <span class="font-bold text-slate-300">Progres Pengadukan: <strong id="mixingStepStatusText" class="text-cyan-300">Siap Mulai</strong></span>
+                        <span id="mixingProgressPct" class="font-num font-extrabold text-amber-400">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden p-0.5">
+                        <div id="mixingProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400 rounded-full" style="width: 0%; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+                    </div>
+                </div>
+
+                <!-- 6 Interactive Steps -->
+                <div class="space-y-2" id="sopStepsContainer">
+                    <!-- Step 1: Air + Beston -->
+                    <label class="sop-step-card flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/75 border border-slate-800 hover:border-sky-500/40 cursor-pointer select-none">
+                        <input type="checkbox" data-step="1" class="sop-check peer sr-only">
+                        <div class="w-6 h-6 rounded-lg border-2 border-slate-600 peer-checked:border-sky-400 peer-checked:bg-sky-500 text-slate-950 flex items-center justify-center transition-all duration-200 shrink-0">
+                            <svg class="w-4 h-4 scale-50 opacity-0 peer-checked:scale-100 peer-checked:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 peer-checked:opacity-65 transition-opacity">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-slate-100">1. Air + Beston Diaduk Rata</span>
+                                <span id="sopWaterBestonBadge" class="font-num text-[11px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-md shrink-0">79,17 L + 792 gr</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Masukkan air bersih ke mixer, lalu tuang chemical Beston (0,5%) dan putar hingga larut</p>
+                        </div>
+                    </label>
+
+                    <!-- Step 2: Masukkan Semen sambil diaduk -->
+                    <label class="sop-step-card flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/75 border border-slate-800 hover:border-blue-500/40 cursor-pointer select-none">
+                        <input type="checkbox" data-step="2" class="sop-check peer sr-only">
+                        <div class="w-6 h-6 rounded-lg border-2 border-slate-600 peer-checked:border-blue-400 peer-checked:bg-blue-500 text-slate-950 flex items-center justify-center transition-all duration-200 shrink-0">
+                            <svg class="w-4 h-4 scale-50 opacity-0 peer-checked:scale-100 peer-checked:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 peer-checked:opacity-65 transition-opacity">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-slate-100">2. Masukkan Semen Sambil Diaduk</span>
+                                <span id="sopCementBadge" class="font-num text-[11px] font-extrabold bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-md shrink-0">158,33 kg</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Tuang semen bertahap saat mixer berputar agar tidak menggumpal</p>
+                        </div>
+                    </label>
+
+                    <!-- Step 3: Masukkan Pasir sambil diaduk hingga homogen -->
+                    <label class="sop-step-card flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/75 border border-slate-800 hover:border-amber-500/40 cursor-pointer select-none">
+                        <input type="checkbox" data-step="3" class="sop-check peer sr-only">
+                        <div class="w-6 h-6 rounded-lg border-2 border-slate-600 peer-checked:border-amber-400 peer-checked:bg-amber-500 text-slate-950 flex items-center justify-center transition-all duration-200 shrink-0">
+                            <svg class="w-4 h-4 scale-50 opacity-0 peer-checked:scale-100 peer-checked:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 peer-checked:opacity-65 transition-opacity">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-slate-100">3. Masukkan Pasir Hingga Homogen</span>
+                                <span id="sopSandBadge" class="font-num text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-md shrink-0">316,67 kg</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Masukkan pasir sambil terus diaduk hingga adonan mortar licin & homogen</p>
+                        </div>
+                    </label>
+
+                    <!-- Step 4: Timbang Sampel Mortar 1 Liter -->
+                    <label class="sop-step-card flex items-center gap-3 p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/35 hover:border-amber-400 cursor-pointer select-none">
+                        <input type="checkbox" data-step="4" class="sop-check peer sr-only">
+                        <div class="w-6 h-6 rounded-lg border-2 border-amber-500/70 peer-checked:border-amber-400 peer-checked:bg-amber-400 text-slate-950 flex items-center justify-center transition-all duration-200 shrink-0">
+                            <svg class="w-4 h-4 scale-50 opacity-0 peer-checked:scale-100 peer-checked:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 peer-checked:opacity-65 transition-opacity">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-amber-200">4. Timbang Sampel Mortar 1 Liter</span>
+                                <span class="font-num text-[11px] font-extrabold bg-amber-500 text-slate-950 px-2 py-0.5 rounded-md shrink-0">1800–2000 gr/L</span>
+                            </div>
+                            <p class="text-[11px] text-amber-200/80 mt-0.5">Wajib uji massa jenis mortar dalam wadah 1 liter sebelum menuang foam</p>
+                        </div>
+                    </label>
+
+                    <!-- Step 5: Tuang Foam ke Hasil Adukan (Mortar) -->
+                    <label class="sop-step-card flex items-center gap-3 p-2.5 rounded-xl bg-cyan-950/35 border border-cyan-500/35 hover:border-cyan-400 cursor-pointer select-none">
+                        <input type="checkbox" data-step="5" class="sop-check peer sr-only">
+                        <div class="w-6 h-6 rounded-lg border-2 border-cyan-500/70 peer-checked:border-cyan-400 peer-checked:bg-cyan-400 text-slate-950 flex items-center justify-center transition-all duration-200 shrink-0">
+                            <svg class="w-4 h-4 scale-50 opacity-0 peer-checked:scale-100 peer-checked:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 peer-checked:opacity-65 transition-opacity">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-cyan-200">5. Tuang Foam ke Hasil Adukan</span>
+                                <span id="sopFoamBadge" class="font-num text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-md shrink-0">± 260 L Busa</span>
+                            </div>
+                            <p class="text-[11px] text-cyan-200/80 mt-0.5">Tuang foam bertahap ke dalam hasil adukan (mortar) sambil diaduk perlahan</p>
+                        </div>
+                    </label>
+
+                    <!-- Step 6: Cek Berat Jenis Akhir 930-950 gr/L -->
+                    <label class="sop-step-card flex items-center gap-3 p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 hover:border-emerald-400 cursor-pointer select-none">
+                        <input type="checkbox" data-step="6" class="sop-check peer sr-only">
+                        <div class="w-6 h-6 rounded-lg border-2 border-emerald-500/70 peer-checked:border-emerald-400 peer-checked:bg-emerald-400 text-slate-950 flex items-center justify-center transition-all duration-200 shrink-0">
+                            <svg class="w-4 h-4 scale-50 opacity-0 peer-checked:scale-100 peer-checked:opacity-100 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 peer-checked:opacity-65 transition-opacity">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-emerald-200">6. Cek Berat Jenis Akhir Sebelum Cetak</span>
+                                <span class="font-num text-[11px] font-extrabold bg-emerald-500 text-slate-950 px-2 py-0.5 rounded-md shrink-0">930–950 gr/L</span>
+                            </div>
+                            <p class="text-[11px] text-emerald-200/80 mt-0.5">Pastikan timbangan 1 liter ketemu 930–950 gr/L sebelum adonan dituang ke cetakan</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Mobile Next Step CTA -->
+                <div class="mt-3 md:hidden no-print">
+                    <button type="button" data-goto-tab="qc" class="w-full py-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 active:scale-[0.98] text-emerald-300 border border-emerald-500/30 text-xs font-extrabold flex items-center justify-center gap-2 shadow-lg transition cursor-pointer">
+                        <span>Lanjut ke 3. Cek Timbangan QC</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUALITY CONTROL SVG ARC GAUGES -->
+            <div id="panel-qc" class="mobile-tab-panel hidden md:block glass-panel rounded-2xl p-3.5 sm:p-5 space-y-4">
+                <div class="pb-2 border-b border-slate-800/80 flex items-center justify-between">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-extrabold text-xs flex items-center justify-center">03</span>
+                            <h2 class="font-extrabold text-white text-sm sm:text-base">Quality Control (Sampel 1 Liter)</h2>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Ketik hasil timbangan gelas takar 1 liter untuk analisis instan</p>
+                    </div>
+                </div>
+
+                <!-- Uji 1: Massa Jenis Mortar -->
+                <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold text-amber-300">Uji 1: Massa Jenis Mortar (Sebelum Foam)</span>
+                        <span class="text-[11px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-md">1.800 – 2.000 gr/L</span>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2.5 items-center">
+                        <div class="col-span-5 flex flex-col items-center justify-center bg-slate-950/75 rounded-xl p-2 border border-slate-800/80">
+                            <svg viewBox="0 0 200 108" class="w-full max-w-[140px] overflow-visible">
+                                <path d="M 20 92 A 80 80 0 0 1 180 92" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M 60 22.7 A 80 80 0 0 1 140 22.7" fill="none" stroke="#10b981" stroke-width="14" stroke-opacity="0.35"/>
+                                <path id="qcMortarArc" class="svg-gauge-arc" d="M 20 92 A 80 80 0 0 1 180 92" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+                                <g id="qcMortarNeedleGroup" class="svg-needle-group" style="transform: rotate(-90deg);">
+                                    <polygon points="97,92 103,92 100,24" fill="#f8fafc"/>
+                                    <circle cx="100" cy="92" r="7" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5"/>
+                                </g>
+                                <text x="16" y="106" fill="#64748b" font-size="10" font-family="monospace">1600</text>
+                                <text x="158" y="106" fill="#64748b" font-size="10" font-family="monospace">2200</text>
+                            </svg>
+                        </div>
+
+                        <div class="col-span-7 space-y-2">
+                            <div class="relative">
+                                <input type="number" id="qcMortarInput" placeholder="Misal: 1900" min="500" max="3000"
+                                    class="w-full px-3 py-2 pr-14 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 font-num font-extrabold text-sm text-white focus:outline-none transition">
+                                <span class="absolute right-3 top-2.5 text-[11px] font-bold text-slate-500">gr / L</span>
+                            </div>
+                            <div id="qcMortarStatus" class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-400 text-[11px] font-bold text-center transition-all">
+                                Menunggu input (1800–2000)
+                            </div>
+                        </div>
+                    </div>
+                    <div id="qcMortarAdvice" class="hidden text-[11px] leading-relaxed rounded-xl p-2.5 border transition-all"></div>
+                </div>
+
+                <!-- Uji 2: Berat Jenis Akhir Setelah Tuang Foam -->
+                <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold text-emerald-300">Uji 2: Berat Jenis Akhir (Setelah Tuang Foam)</span>
+                        <span class="text-[11px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-md">930 – 950 gr/L</span>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2.5 items-center">
+                        <div class="col-span-5 flex flex-col items-center justify-center bg-slate-950/75 rounded-xl p-2 border border-slate-800/80">
+                            <svg viewBox="0 0 200 108" class="w-full max-w-[140px] overflow-visible">
+                                <path d="M 20 92 A 80 80 0 0 1 180 92" fill="none" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                                <path d="M 79.3 14.7 A 80 80 0 0 1 120.7 14.7" fill="none" stroke="#10b981" stroke-width="14" stroke-opacity="0.4"/>
+                                <path id="qcFinalArc" class="svg-gauge-arc" d="M 20 92 A 80 80 0 0 1 180 92" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+                                <g id="qcFinalNeedleGroup" class="svg-needle-group" style="transform: rotate(-90deg);">
+                                    <polygon points="97,92 103,92 100,24" fill="#f8fafc"/>
+                                    <circle cx="100" cy="92" r="7" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5"/>
+                                </g>
+                                <text x="18" y="106" fill="#64748b" font-size="10" font-family="monospace">880</text>
+                                <text x="158" y="106" fill="#64748b" font-size="10" font-family="monospace">1000</text>
+                            </svg>
+                        </div>
+
+                        <div class="col-span-7 space-y-2">
+                            <div class="relative">
+                                <input type="number" id="qcFinalInput" placeholder="Misal: 945" min="300" max="2000"
+                                    class="w-full px-3 py-2 pr-14 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 font-num font-extrabold text-sm text-white focus:outline-none transition">
+                                <span class="absolute right-3 top-2.5 text-[11px] font-bold text-slate-500">gr / L</span>
+                            </div>
+                            <div id="qcFinalStatus" class="px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-400 text-[11px] font-bold text-center transition-all">
+                                Menunggu input (930–950)
+                            </div>
+                        </div>
+                    </div>
+                    <div id="qcFinalAdvice" class="hidden text-[11px] leading-relaxed rounded-xl p-2.5 border transition-all"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Floating Mobile Bottom Action Bar -->
+    <div class="md:hidden fixed bottom-3 left-3 right-3 z-40 no-print">
+        <div class="bg-slate-900/92 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl shadow-black/70 flex items-center gap-2">
+            <button type="button" id="btnResetMobile" class="px-3.5 py-2.5 rounded-xl bg-slate-800 active:scale-95 text-slate-300 text-xs font-bold border border-slate-700/80 flex items-center justify-center gap-1.5 shrink-0 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                <span>Reset</span>
+            </button>
+            <button type="button" id="btnCopyWaMobile" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 active:scale-[0.98] text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <span>Salin Laporan ke WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Format angka lokal Indonesia
+        function fmt(num, decimals = 2) {
+            if (!isFinite(num) || isNaN(num)) return '0';
+            return num.toLocaleString('id-ID', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Global handler untuk Slider & Tombol Cepat Persentase Air Adukan (40-60%)
+        window.updateWaterSlider = function(rawVal) {
+            const val = parseFloat(rawVal);
+            if (isNaN(val)) return;
+
+            const slider = document.getElementById('waterPercentSlider');
+            const input = document.getElementById('waterPercentInput');
+
+            if (slider) {
+                const clamped = Math.min(60, Math.max(40, val));
+                slider.value = clamped;
+                const pct = ((clamped - 40) / 20) * 100;
+                slider.style.background = `linear-gradient(90deg, #0ea5e9 0%, #38bdf8 ${pct}%, rgba(30, 41, 59, 0.95) ${pct}%)`;
+            }
+
+            if (input && parseFloat(input.value) !== val) {
+                input.value = val;
+            }
+
+            // Highlight tombol cepat persentase air yang sesuai
+            document.querySelectorAll('.preset-water-btn').forEach(btn => {
+                const btnPct = parseFloat(btn.getAttribute('data-water-pct'));
+                const isActive = Math.abs(btnPct - val) < 0.01;
+                btn.className = isActive
+                    ? 'preset-water-btn py-1 rounded-lg bg-sky-500/25 font-num text-[11px] font-extrabold text-sky-300 border border-sky-400/60 transition active:scale-95 cursor-pointer'
+                    : 'preset-water-btn py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-num text-[11px] font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer';
+            });
+
+            if (typeof window.calculateAll === 'function') {
+                window.calculateAll();
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const els = {
+                volumeInput: document.getElementById('volumeInput'),
+                volumeUnit: document.getElementById('volumeUnit'),
+                volumeEquivalent: document.getElementById('volumeEquivalent'),
+                densityInput: document.getElementById('densityInput'),
+                densityUnit: document.getElementById('densityUnit'),
+                densityEquivalent: document.getElementById('densityEquivalent'),
+                cementRatio: document.getElementById('cementRatio'),
+                sandRatio: document.getElementById('sandRatio'),
+                ratioTotalBadge: document.getElementById('ratioTotalBadge'),
+                waterPercentInput: document.getElementById('waterPercentInput'),
+                waterPercentSlider: document.getElementById('waterPercentSlider'),
+                bestonPercentInput: document.getElementById('bestonPercentInput'),
+                foamAgentLiters: document.getElementById('foamAgentLiters'),
+                foamDilutionRatio: document.getElementById('foamDilutionRatio'),
+                foamRatioLabel: document.getElementById('foamRatioLabel'),
+                foamRatioSubLabel: document.getElementById('foamRatioSubLabel'),
+                foamWaterResult: document.getElementById('foamWaterResult'),
+                foamTotalSolution: document.getElementById('foamTotalSolution'),
+                foamSmallBatch: document.getElementById('foamSmallBatch'),
+                estFoamOutputLiters: document.getElementById('estFoamOutputLiters'),
+                estFoamBatchNeeded: document.getElementById('estFoamBatchNeeded'),
+                cementBagWeight: document.getElementById('cementBagWeight'),
+                sandBulkDensity: document.getElementById('sandBulkDensity'),
+                headerTotalDryMobile: document.getElementById('headerTotalDryMobile'),
+                totalDryWeight: document.getElementById('totalDryWeight'),
+                dryWeightFormula: document.getElementById('dryWeightFormula'),
+                barCement: document.getElementById('barCement'),
+                barSand: document.getElementById('barSand'),
+                pctCementLabel: document.getElementById('pctCementLabel'),
+                pctSandLabel: document.getElementById('pctSandLabel'),
+                tankDensityBadge: document.getElementById('tankDensityBadge'),
+                cementKg: document.getElementById('cementKg'),
+                cementBags: document.getElementById('cementBags'),
+                cementFormula: document.getElementById('cementFormula'),
+                sandKg: document.getElementById('sandKg'),
+                sandM3: document.getElementById('sandM3'),
+                sandFormula: document.getElementById('sandFormula'),
+                waterLiters: document.getElementById('waterLiters'),
+                waterRange: document.getElementById('waterRange'),
+                waterFormula: document.getElementById('waterFormula'),
+                bestonGrams: document.getElementById('bestonGrams'),
+                bestonKg: document.getElementById('bestonKg'),
+                bestonFormula: document.getElementById('bestonFormula'),
+                sopWaterBestonBadge: document.getElementById('sopWaterBestonBadge'),
+                sopCementBadge: document.getElementById('sopCementBadge'),
+                sopSandBadge: document.getElementById('sopSandBadge'),
+                sopFoamBadge: document.getElementById('sopFoamBadge'),
+                mixingProgressBar: document.getElementById('mixingProgressBar'),
+                mixingProgressPct: document.getElementById('mixingProgressPct'),
+                mixingStepStatusText: document.getElementById('mixingStepStatusText'),
+                mixingBadgeCount: document.getElementById('mixingBadgeCount'),
+                qcMortarInput: document.getElementById('qcMortarInput'),
+                qcMortarStatus: document.getElementById('qcMortarStatus'),
+                qcMortarAdvice: document.getElementById('qcMortarAdvice'),
+                qcMortarArc: document.getElementById('qcMortarArc'),
+                qcMortarNeedleGroup: document.getElementById('qcMortarNeedleGroup'),
+                qcFinalInput: document.getElementById('qcFinalInput'),
+                qcFinalStatus: document.getElementById('qcFinalStatus'),
+                qcFinalAdvice: document.getElementById('qcFinalAdvice'),
+                qcFinalArc: document.getElementById('qcFinalArc'),
+                qcFinalNeedleGroup: document.getElementById('qcFinalNeedleGroup'),
+                printTimestamp: document.getElementById('print-timestamp')
+            };
+
+            let currentCalc = {};
+            let currentTabIndex = 0;
+            const animFrames = new WeakMap();
+
+            // Canvas Liquid & Foam Reactor Visualizer
+            const reactor = {
+                canvas: document.getElementById('clcReactorCanvas'),
+                ctx: null,
+                targetFill: 0.65,
+                currentFill: 0.25,
+                phase: 0,
+                bubbles: Array.from({ length: 14 }, () => ({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: 1.2 + Math.random() * 2.2,
+                    speed: 0.004 + Math.random() * 0.006,
+                    wobble: Math.random() * Math.PI * 2
+                })),
+                init() {
+                    if (!this.canvas) return;
+                    this.ctx = this.canvas.getContext('2d');
+                    const dpr = window.devicePixelRatio || 1;
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.w = rect.width || 80;
+                    this.h = rect.height || 88;
+                    this.canvas.width = this.w * dpr;
+                    this.canvas.height = this.h * dpr;
+                    this.ctx.scale(dpr, dpr);
+                    this.loop();
+                },
+                loop() {
+                    if (!this.ctx) return;
+                    const { ctx, w, h } = this;
+                    ctx.clearRect(0, 0, w, h);
+
+                    this.currentFill += (this.targetFill - this.currentFill) * 0.08;
+                    this.phase += 0.055;
+                    const liquidTop = h * (1 - this.currentFill);
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, h);
+                    for (let x = 0; x <= w; x += 4) {
+                        ctx.lineTo(x, liquidTop + Math.sin(x * 0.075 + this.phase * 0.8) * 3);
+                    }
+                    ctx.lineTo(w, h);
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+                    ctx.fill();
+
+                    const grad = ctx.createLinearGradient(0, liquidTop, 0, h);
+                    grad.addColorStop(0, 'rgba(34, 211, 238, 0.55)');
+                    grad.addColorStop(1, 'rgba(2, 132, 199, 0.72)');
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, h);
+                    for (let x = 0; x <= w; x += 4) {
+                        ctx.lineTo(x, liquidTop + Math.cos(x * 0.085 - this.phase) * 2.5);
+                    }
+                    ctx.lineTo(w, h);
+                    ctx.closePath();
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+
+                    this.bubbles.forEach(b => {
+                        b.y -= b.speed;
+                        b.wobble += 0.06;
+                        if (b.y < 1 - this.currentFill + 0.05) {
+                            b.y = 0.98;
+                            b.x = Math.random();
+                        }
+                        const bx = b.x * w + Math.sin(b.wobble) * 2;
+                        const by = b.y * h;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                        ctx.fill();
+                    });
+
+                    requestAnimationFrame(() => this.loop());
+                }
+            };
+            reactor.init();
+
+            // Smooth Number Counter Animation
+            function animateValue(el, targetVal, decimals = 2, suffix = '') {
+                if (!el) return;
+                if (animFrames.has(el)) {
+                    cancelAnimationFrame(animFrames.get(el));
+                    animFrames.delete(el);
+                }
+
+                const prevVal = parseFloat(el.dataset.currentRendered ?? el.dataset.numVal);
+                el.dataset.numVal = targetVal;
+
+                if (isNaN(prevVal) || Math.abs(prevVal - targetVal) < 0.0005) {
+                    el.dataset.currentRendered = targetVal;
+                    el.textContent = fmt(targetVal, decimals) + suffix;
+                    return;
+                }
+
+                const duration = 220;
+                const startTime = performance.now();
+
+                function step(now) {
+                    const progress = Math.min((now - startTime) / duration, 1);
+                    const ease = 1 - Math.pow(1 - progress, 4);
+                    const current = prevVal + (targetVal - prevVal) * ease;
+                    el.dataset.currentRendered = current;
+                    el.textContent = fmt(current, decimals) + suffix;
+
+                    if (progress < 1) {
+                        animFrames.set(el, requestAnimationFrame(step));
+                    } else {
+                        el.dataset.currentRendered = targetVal;
+                        el.textContent = fmt(targetVal, decimals) + suffix;
+                        animFrames.delete(el);
+                    }
+                }
+                animFrames.set(el, requestAnimationFrame(step));
+            }
+
+            // Highlight Preset Buttons
+            function syncPresetHighlights(volumeLiters, densityKgL, cRatio, sRatio) {
+                document.querySelectorAll('.preset-vol-btn').forEach(btn => {
+                    const v = parseFloat(btn.getAttribute('data-vol'));
+                    const isActive = Math.abs(v - volumeLiters) < 0.1;
+                    btn.className = isActive
+                        ? 'preset-vol-btn text-[11px] px-2 py-1 rounded-lg bg-amber-500/25 font-mono font-extrabold text-amber-300 border border-amber-400/60 transition active:scale-95 cursor-pointer'
+                        : 'preset-vol-btn text-[11px] px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer';
+                });
+
+                document.querySelectorAll('.preset-bj-btn').forEach(btn => {
+                    const bj = parseFloat(btn.getAttribute('data-bj'));
+                    const isActive = Math.abs(bj - densityKgL) < 0.001;
+                    btn.className = isActive
+                        ? 'preset-bj-btn text-[11px] px-1.5 py-1 rounded-lg bg-emerald-500/25 font-mono font-extrabold text-emerald-300 border border-emerald-400/60 transition active:scale-95 cursor-pointer'
+                        : 'preset-bj-btn text-[11px] px-1.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 font-mono font-semibold text-slate-300 border border-slate-700/70 transition active:scale-95 cursor-pointer';
+                });
+
+                document.querySelectorAll('.preset-ratio-btn').forEach(btn => {
+                    const sr = parseFloat(btn.getAttribute('data-ratio-s'));
+                    const isActive = Math.abs(cRatio - 1) < 0.01 && Math.abs(sr - sRatio) < 0.01;
+                    btn.className = isActive
+                        ? 'preset-ratio-btn flex-1 text-[10px] py-0.5 rounded bg-amber-500/25 font-mono font-extrabold text-amber-300 border border-amber-400/60 cursor-pointer'
+                        : 'preset-ratio-btn flex-1 text-[10px] py-0.5 rounded bg-slate-800/80 hover:bg-slate-700 font-mono text-slate-300 border border-slate-700/60 cursor-pointer';
+                });
+            }
+
+            // Mobile Tab Switching
+            function switchMobileTab(tabName) {
+                const tabs = ['takaran', 'mixing', 'qc'];
+                const nextIndex = tabs.indexOf(tabName);
+                if (nextIndex === -1) return;
+
+                const directionClass = nextIndex >= currentTabIndex ? 'tab-slide-right' : 'tab-slide-left';
+                currentTabIndex = nextIndex;
+
+                const pill = document.getElementById('tab-pill-indicator');
+                if (pill) {
+                    pill.style.transform = `translate3d(${nextIndex * 100}%, 0, 0)`;
+                }
+
+                tabs.forEach(t => {
+                    const panel = document.getElementById(`panel-${t}`);
+                    const btn = document.getElementById(`tab-btn-${t}`);
+                    if (!panel || !btn) return;
+
+                    if (t === tabName) {
+                        panel.classList.remove('hidden', 'tab-slide-right', 'tab-slide-left');
+                        void panel.offsetWidth;
+                        panel.classList.add(directionClass);
+                        btn.classList.add('text-slate-950', 'font-extrabold');
+                        btn.classList.remove('text-slate-300', 'font-bold');
+                        btn.setAttribute('aria-selected', 'true');
+                    } else {
+                        panel.classList.add('hidden');
+                        btn.classList.remove('text-slate-950', 'font-extrabold');
+                        btn.classList.add('text-slate-300', 'font-bold');
+                        btn.setAttribute('aria-selected', 'false');
+                    }
+                });
+            }
+
+            document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchMobileTab(btn.getAttribute('data-tab')));
+            });
+            document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchMobileTab(btn.getAttribute('data-goto-tab'));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            // Touch Swipe Support (Diblokir saat menyentuh input / slider / data-no-swipe)
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let isSwipeBlocked = false;
+            const swipeArea = document.getElementById('swipeContainer');
+
+            if (swipeArea) {
+                swipeArea.addEventListener('touchstart', (e) => {
+                    if (e.target && e.target.closest('input, select, textarea, [data-no-swipe]')) {
+                        isSwipeBlocked = true;
+                        return;
+                    }
+                    isSwipeBlocked = false;
+                    touchStartX = e.changedTouches[0].screenX;
+                    touchStartY = e.changedTouches[0].screenY;
+                }, { passive: true });
+
+                swipeArea.addEventListener('touchend', (e) => {
+                    if (isSwipeBlocked || window.innerWidth >= 768) {
+                        isSwipeBlocked = false;
+                        return;
+                    }
+                    const dx = e.changedTouches[0].screenX - touchStartX;
+                    const dy = e.changedTouches[0].screenY - touchStartY;
+                    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                        const tabs = ['takaran', 'mixing', 'qc'];
+                        if (dx < 0 && currentTabIndex < 2) {
+                            switchMobileTab(tabs[currentTabIndex + 1]);
+                        } else if (dx > 0 && currentTabIndex > 0) {
+                            switchMobileTab(tabs[currentTabIndex - 1]);
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            // Main Mix Calculation Function
+            window.calculateAll = function() {
+                const rawVol = parseFloat(els.volumeInput.value) || 0;
+                const volUnit = els.volumeUnit.value;
+                const volumeLiters = volUnit === 'm3' ? rawVol * 1000 : rawVol;
+                const volumeM3 = volumeLiters / 1000;
+
+                els.volumeEquivalent.textContent = volUnit === 'liter'
+                    ? `= ${fmt(volumeM3, 3)} m³`
+                    : `= ${fmt(volumeLiters, 0)} Ltr`;
+
+                const rawDensity = parseFloat(els.densityInput.value) || 0;
+                const densUnit = els.densityUnit.value;
+                const densityKgL = densUnit === 'grL' ? rawDensity / 1000 : rawDensity;
+                const densityGrL = densityKgL * 1000;
+
+                els.densityEquivalent.textContent = densUnit === 'kgL'
+                    ? `${fmt(densityGrL, 0)} gr/L`
+                    : `${fmt(densityKgL, 3)} kg/L`;
+
+                // 1. Total Berat Kering = Volume (L) x Target BJ (kg/L)
+                const totalDryKg = volumeLiters * densityKgL;
+                animateValue(els.totalDryWeight, totalDryKg, 2);
+                els.headerTotalDryMobile.textContent = `${fmt(totalDryKg, 1)} kg`;
+                els.dryWeightFormula.textContent = `(${fmt(volumeLiters, 0)}L × ${fmt(densityKgL, 3)})`;
+
+                // 2. Pembagian Rasio Semen : Pasir
+                const cRatio = parseFloat(els.cementRatio.value) || 0;
+                const sRatio = parseFloat(els.sandRatio.value) || 0;
+                const totalParts = cRatio + sRatio;
+
+                els.ratioTotalBadge.textContent = `÷ ${fmt(totalParts, totalParts % 1 === 0 ? 0 : 1)}`;
+
+                const cementKg = totalParts > 0 ? (totalDryKg / totalParts) * cRatio : 0;
+                const sandKg = totalParts > 0 ? (totalDryKg / totalParts) * sRatio : 0;
+
+                syncPresetHighlights(volumeLiters, densityKgL, cRatio, sRatio);
+
+                const cPct = totalParts > 0 ? (cRatio / totalParts) * 100 : 33.3;
+                const sPct = totalParts > 0 ? (sRatio / totalParts) * 100 : 66.7;
+                els.barCement.style.width = `${cPct}%`;
+                els.barSand.style.width = `${sPct}%`;
+                els.pctCementLabel.textContent = `${Math.round(cPct)}%`;
+                els.pctSandLabel.textContent = `${Math.round(sPct)}%`;
+
+                reactor.targetFill = Math.min(0.92, Math.max(0.22, (volumeLiters / 1200) * 0.64 + 0.22));
+                els.tankDensityBadge.textContent = fmt(densityKgL, 2);
+
+                const bagWeight = parseFloat(els.cementBagWeight.value) || 40;
+                const sandDensity = parseFloat(els.sandBulkDensity.value) || 1400;
+                const cementBagsCount = cementKg / bagWeight;
+                const sandM3Count = sandKg / sandDensity;
+
+                animateValue(els.cementKg, cementKg, 2);
+                els.cementBags.textContent = `${fmt(cementBagsCount, 2)} Zak`;
+                els.cementFormula.textContent = `${fmt(totalDryKg, 1)} ÷ ${fmt(totalParts, totalParts % 1 === 0 ? 0 : 1)} × ${cRatio}`;
+
+                animateValue(els.sandKg, sandKg, 2);
+                els.sandM3.textContent = `${fmt(sandM3Count, 3)} m³`;
+                els.sandFormula.textContent = `${fmt(totalDryKg, 1)} ÷ ${fmt(totalParts, totalParts % 1 === 0 ? 0 : 1)} × ${sRatio}`;
+
+                // 3. Air Adukan (40% - 60% x Semen)
+                const waterPct = parseFloat(els.waterPercentInput.value) || 0;
+                const waterLiters = cementKg * (waterPct / 100);
+                const waterMin = cementKg * 0.40;
+                const waterMax = cementKg * 0.60;
+
+                animateValue(els.waterLiters, waterLiters, 2);
+                els.waterRange.textContent = `${fmt(waterMin, 0)}–${fmt(waterMax, 0)} L`;
+                els.waterFormula.textContent = `${waterPct}% × ${fmt(cementKg, 2)} kg`;
+
+                // 4. Chemical Beston (0.5% x Semen)
+                const bestonPct = parseFloat(els.bestonPercentInput.value) || 0;
+                const bestonKg = cementKg * (bestonPct / 100);
+                const bestonGrams = bestonKg * 1000;
+
+                animateValue(els.bestonGrams, bestonGrams, 1);
+                els.bestonKg.textContent = `${fmt(bestonKg, 3)} kg`;
+                els.bestonFormula.textContent = `${bestonPct}% × ${fmt(cementKg, 2)} kg`;
+
+                // 5. Larutan Foam Agent (1 : 40)
+                const foamAgentL = parseFloat(els.foamAgentLiters.value) || 0;
+                const foamRatio = parseFloat(els.foamDilutionRatio.value) || 40;
+                const foamWaterL = foamAgentL * foamRatio;
+                const foamTotalL = foamAgentL + foamWaterL;
+                const smallBatchWaterL = 0.1 * foamRatio;
+
+                const mortarVolumeLiters = (cementKg / 3.15) + (sandKg / 2.60) + waterLiters;
+                const estFoamOutputL = Math.max(volumeLiters * 0.45, volumeLiters - mortarVolumeLiters);
+                const estSolutionNeededL = estFoamOutputL / 20;
+                const estBiangNeededL = estSolutionNeededL / (1 + foamRatio);
+
+                els.foamRatioLabel.textContent = foamRatio;
+                els.foamRatioSubLabel.textContent = foamRatio;
+                els.foamWaterResult.textContent = `${fmt(foamWaterL, 1)} L`;
+                els.foamTotalSolution.textContent = `${fmt(foamTotalL, 2)} Liter`;
+                els.foamSmallBatch.textContent = `100 ml + ${fmt(smallBatchWaterL, 2)} L Air`;
+                els.estFoamOutputLiters.textContent = `${fmt(estFoamOutputL, 0)} Liter`;
+                els.estFoamBatchNeeded.textContent = `± ${fmt(estSolutionNeededL, 1)} L (${fmt(estBiangNeededL, 2)} L biang)`;
+
+                // 6. Sinkronisasi Badge Tab 2 (Alur Mixing)
+                if (els.sopWaterBestonBadge) els.sopWaterBestonBadge.textContent = `${fmt(waterLiters, 2)} L + ${fmt(bestonGrams, 0)} gr`;
+                if (els.sopCementBadge) els.sopCementBadge.textContent = `${fmt(cementKg, 2)} kg`;
+                if (els.sopSandBadge) els.sopSandBadge.textContent = `${fmt(sandKg, 2)} kg`;
+                if (els.sopFoamBadge) els.sopFoamBadge.textContent = `± ${fmt(estFoamOutputL, 0)} L Busa`;
+
+                currentCalc = {
+                    volumeLiters, volumeM3, densityKgL, densityGrL, totalDryKg,
+                    cRatio, sRatio, cementKg, cementBagsCount, bagWeight,
+                    sandKg, sandM3Count, waterPct, waterLiters,
+                    bestonPct, bestonGrams, bestonKg,
+                    foamRatio, foamAgentL, foamWaterL, foamTotalL,
+                    estFoamOutputL, estSolutionNeededL, estBiangNeededL
+                };
+            };
+
+            // Mixing Progress Bar
+            function updateMixingProgress() {
+                const checks = Array.from(document.querySelectorAll('.sop-check'));
+                let checkedCount = 0;
+                checks.forEach(c => {
+                    const card = c.closest('.sop-step-card');
+                    if (c.checked) {
+                        checkedCount++;
+                        if (card) card.classList.add('is-done');
+                    } else {
+                        if (card) card.classList.remove('is-done');
+                    }
+                });
+                const total = checks.length;
+                const pct = Math.round((checkedCount / total) * 100);
+
+                els.mixingProgressBar.style.width = `${pct}%`;
+                els.mixingProgressPct.textContent = `${pct}%`;
+                if (els.mixingBadgeCount) {
+                    els.mixingBadgeCount.textContent = `${checkedCount}/${total}`;
+                }
+
+                const stepNames = [
+                    'Siap Mulai',
+                    'Air & Beston Larut',
+                    'Semen Teraduk',
+                    'Mortar Homogen',
+                    'Mortar Lolos Uji',
+                    'Foam Dituang ke Adukan',
+                    'Siap Cetak!'
+                ];
+                els.mixingStepStatusText.textContent = stepNames[checkedCount] || 'Berjalan';
+            }
+
+            document.querySelectorAll('.sop-check').forEach(cb => {
+                cb.addEventListener('change', updateMixingProgress);
+            });
+
+            // QC 1: Massa Jenis Mortar
+            function evaluateMortarQC() {
+                const val = parseFloat(els.qcMortarInput.value);
+                const arc = els.qcMortarArc;
+                const needleGroup = els.qcMortarNeedleGroup;
+                const maxDash = 251.3;
+
+                if (!val || isNaN(val)) {
+                    els.qcMortarStatus.className = "px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-400 text-[11px] font-bold text-center transition-all";
+                    els.qcMortarStatus.textContent = "Menunggu input (1800–2000)";
+                    els.qcMortarAdvice.classList.add('hidden');
+                    if (arc) arc.style.strokeDashoffset = maxDash;
+                    if (needleGroup) needleGroup.style.transform = 'rotate(-90deg)';
+                    return;
+                }
+
+                const ratio = Math.min(1, Math.max(0, (val - 1600) / (2200 - 1600)));
+                const angle = -90 + ratio * 180;
+                if (needleGroup) needleGroup.style.transform = `rotate(${angle}deg)`;
+                if (arc) {
+                    arc.style.strokeDashoffset = maxDash * (1 - ratio);
+                    arc.style.stroke = (val >= 1800 && val <= 2000) ? '#10b981' : (val < 1800 ? '#f59e0b' : '#f43f5e');
+                }
+
+                els.qcMortarAdvice.classList.remove('hidden');
+                if (val >= 1800 && val <= 2000) {
+                    els.qcMortarStatus.className = "px-2.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-extrabold text-center shadow-lg shadow-emerald-500/25 transition-all";
+                    els.qcMortarStatus.textContent = `✓ LOLOS (${val} gr/L)`;
+                    els.qcMortarAdvice.className = "text-[11px] leading-relaxed rounded-xl p-2.5 border bg-emerald-950/60 border-emerald-500/40 text-emerald-200 font-medium";
+                    els.qcMortarAdvice.innerHTML = `<strong class="text-emerald-400">Status Ideal:</strong> Massa jenis mortar sesuai (1800–2000 gr/L). Silakan lanjut <strong>tuang foam ke dalam hasil adukan</strong> bertahap.`;
+                } else if (val < 1800) {
+                    els.qcMortarStatus.className = "px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center transition-all";
+                    els.qcMortarStatus.textContent = `⚠ ENCER (<1800 gr/L)`;
+                    els.qcMortarAdvice.className = "text-[11px] leading-relaxed rounded-xl p-2.5 border bg-amber-950/60 border-amber-500/40 text-amber-200 font-medium";
+                    els.qcMortarAdvice.innerHTML = `<strong class="text-amber-400">Koreksi:</strong> Kelebihan air atau pasir basah. Tambahkan campuran kering (semen & pasir sesuai rasio) hingga 1800–2000 gr/L.`;
+                } else {
+                    els.qcMortarStatus.className = "px-2.5 py-2 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold text-center transition-all";
+                    els.qcMortarStatus.textContent = `⚠ KENTAL (>2000 gr/L)`;
+                    els.qcMortarAdvice.className = "text-[11px] leading-relaxed rounded-xl p-2.5 border bg-rose-950/60 border-rose-500/40 text-rose-200 font-medium";
+                    els.qcMortarAdvice.innerHTML = `<strong class="text-rose-400">Koreksi:</strong> Adukan terlalu kental (berisiko memecah busa foam). Tambahkan sedikit air bertahap sambil diaduk hingga 1800–2000 gr/L.`;
+                }
+            }
+
+            // QC 2: Berat Jenis Akhir Setelah Tuang Foam
+            function evaluateFinalQC() {
+                const val = parseFloat(els.qcFinalInput.value);
+                const dot = document.getElementById('qcTabDot');
+                const arc = els.qcFinalArc;
+                const needleGroup = els.qcFinalNeedleGroup;
+                const maxDash = 251.3;
+
+                if (!val || isNaN(val)) {
+                    els.qcFinalStatus.className = "px-2.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80 text-slate-400 text-[11px] font-bold text-center transition-all";
+                    els.qcFinalStatus.textContent = "Menunggu input (930–950)";
+                    els.qcFinalAdvice.classList.add('hidden');
+                    if (arc) arc.style.strokeDashoffset = maxDash;
+                    if (needleGroup) needleGroup.style.transform = 'rotate(-90deg)';
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
+                    return;
+                }
+
+                const ratio = Math.min(1, Math.max(0, (val - 880) / (1000 - 880)));
+                const angle = -90 + ratio * 180;
+                if (needleGroup) needleGroup.style.transform = `rotate(${angle}deg)`;
+                if (arc) {
+                    arc.style.strokeDashoffset = maxDash * (1 - ratio);
+                    arc.style.stroke = (val >= 930 && val <= 950) ? '#10b981' : (val < 930 ? '#f59e0b' : '#38bdf8');
+                }
+
+                els.qcFinalAdvice.classList.remove('hidden');
+                if (val >= 930 && val <= 950) {
+                    els.qcFinalStatus.className = "px-2.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-extrabold text-center shadow-lg shadow-emerald-500/25 transition-all";
+                    els.qcFinalStatus.textContent = `✓ SIAP CETAK (${val} gr/L)`;
+                    els.qcFinalAdvice.className = "text-[11px] leading-relaxed rounded-xl p-2.5 border bg-emerald-950/60 border-emerald-500/40 text-emerald-200 font-medium";
+                    els.qcFinalAdvice.innerHTML = `<strong class="text-emerald-400">Siap Cetak:</strong> Berat jenis akhir masuk target (930–950 gr/L). Adonan siap dituang ke cetakan bata ringan.`;
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
+                } else if (val < 930) {
+                    els.qcFinalStatus.className = "px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center transition-all";
+                    els.qcFinalStatus.textContent = `⚠ LEBIH FOAM (<930 gr/L)`;
+                    els.qcFinalAdvice.className = "text-[11px] leading-relaxed rounded-xl p-2.5 border bg-amber-950/60 border-amber-500/40 text-amber-200 font-medium";
+                    els.qcFinalAdvice.innerHTML = `<strong class="text-amber-400">Koreksi:</strong> Terlalu ringan (kelebihan busa). Lanjutkan putaran mixer agar sebagian gelembung pecah atau tambah mortar segar hingga 930–950 gr/L.`;
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-rose-500 shrink-0";
+                } else {
+                    els.qcFinalStatus.className = "px-2.5 py-2 rounded-xl bg-sky-500 text-slate-950 text-[11px] font-extrabold text-center transition-all";
+                    els.qcFinalStatus.textContent = `↻ KURANG FOAM (>950 gr/L)`;
+                    els.qcFinalAdvice.className = "text-[11px] leading-relaxed rounded-xl p-2.5 border bg-sky-950/60 border-sky-500/40 text-sky-200 font-medium";
+                    els.qcFinalAdvice.innerHTML = `<strong class="text-sky-400">Koreksi:</strong> Adonan masih terlalu berat. <strong>Tuang foam lagi ke dalam hasil adukan</strong> sedikit demi sedikit sambil diaduk hingga 930–950 gr/L.`;
+                    if (dot) dot.className = "w-2 h-2 rounded-full bg-sky-400 shrink-0";
+                }
+            }
+
+            // Preset Handlers
+            document.querySelectorAll('.preset-vol-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    els.volumeUnit.value = 'liter';
+                    els.volumeInput.value = btn.getAttribute('data-vol');
+                    window.calculateAll();
+                });
+            });
+
+            document.querySelectorAll('.preset-bj-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    els.densityUnit.value = 'kgL';
+                    els.densityInput.value = btn.getAttribute('data-bj');
+                    window.calculateAll();
+                });
+            });
+
+            document.querySelectorAll('.preset-ratio-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    els.cementRatio.value = 1;
+                    els.sandRatio.value = btn.getAttribute('data-ratio-s');
+                    window.calculateAll();
+                });
+            });
+
+            function resetChecklist(notify = true) {
+                document.querySelectorAll('.sop-check').forEach(cb => cb.checked = false);
+                updateMixingProgress();
+                if (notify) showToast('Progres langkah mixing direset');
+            }
+            document.getElementById('btnResetChecklist')?.addEventListener('click', () => resetChecklist(true));
+
+            function resetToDefault() {
+                els.volumeInput.value = 500;
+                els.volumeUnit.value = 'liter';
+                els.densityInput.value = 0.95;
+                els.densityUnit.value = 'kgL';
+                els.cementRatio.value = 1;
+                els.sandRatio.value = 2;
+                els.bestonPercentInput.value = 0.5;
+                els.foamAgentLiters.value = 1;
+                els.foamDilutionRatio.value = 40;
+                els.qcMortarInput.value = '';
+                els.qcFinalInput.value = '';
+                resetChecklist(false);
+                window.updateWaterSlider(50);
+                evaluateMortarQC();
+                evaluateFinalQC();
+                showToast('Semua parameter kembali ke default');
+            }
+
+            document.getElementById('btnResetDesktop')?.addEventListener('click', resetToDefault);
+            document.getElementById('btnResetMobile')?.addEventListener('click', resetToDefault);
+            document.getElementById('btnPrintDesktop')?.addEventListener('click', () => window.print());
+
+            function copyToWhatsApp() {
+                const c = currentCalc;
+                const mortarQC = els.qcMortarInput.value ? `${els.qcMortarInput.value} gr/L` : 'Belum diukur';
+                const finalQC = els.qcFinalInput.value ? `${els.qcFinalInput.value} gr/L` : 'Belum diukur';
+
+                const text = `*MIX DESIGN & SOP BATA RINGAN (CLC)*
+────────────────────────
+*1. TARGET ADONAN*
+• Volume: *${fmt(c.volumeLiters, 0)} Liter* (${fmt(c.volumeM3, 3)} m³)
+• Target BJ Akhir: *${fmt(c.densityKgL, 3)} kg/L* (${fmt(c.densityGrL, 0)} gr/L)
+• Total Berat Kering: *${fmt(c.totalDryKg, 2)} kg*
+• Rasio Semen : Pasir = *${c.cRatio} : ${c.sRatio}*
+
+*2. KEBUTUHAN MATERIAL*
+• *Semen:* ${fmt(c.cementKg, 2)} kg (≈ ${fmt(c.cementBagsCount, 2)} zak @${c.bagWeight}kg)
+• *Pasir:* ${fmt(c.sandKg, 2)} kg (≈ ${fmt(c.sandM3Count, 3)} m³)
+• *Air Adukan (${c.waterPct}%):* ${fmt(c.waterLiters, 2)} Liter
+• *Beston (${c.bestonPct}%):* ${fmt(c.bestonGrams, 1)} gram (${fmt(c.bestonKg, 3)} kg)
+
+*3. LARUTAN FOAM AGENT (1 : ${c.foamRatio})*
+• Patokan Campuran: ${fmt(c.foamAgentL, 2)} L Biang + ${fmt(c.foamWaterL, 2)} L Air = *${fmt(c.foamTotalL, 2)} Liter*
+• Est. Kebutuhan Batch (${fmt(c.volumeLiters, 0)} L): ± *${fmt(c.estSolutionNeededL, 1)} L larutan* (${fmt(c.estBiangNeededL, 2)} L biang)
+
+*4. ALUR MIXING & QUALITY CONTROL*
+1. Air (${fmt(c.waterLiters, 2)} L) + Beston (${fmt(c.bestonGrams, 1)} gr) → 2. Semen (${fmt(c.cementKg, 2)} kg) → 3. Pasir (${fmt(c.sandKg, 2)} kg)
+• *Uji Mortar (Target 1800–2000 gr/L):* ${mortarQC}
+• *Tuang Foam ke Adukan → Uji Akhir (Target 930–950 gr/L):* ${finalQC}
+────────────────────────`;
+
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Laporan mix design disalin! Siap paste ke WhatsApp.');
+                } catch (err) {
+                    showToast('Gagal menyalin teks otomatis.');
+                }
+                document.body.removeChild(textArea);
+            }
+
+            document.getElementById('btnCopyWaDesktop')?.addEventListener('click', copyToWhatsApp);
+            document.getElementById('btnCopyWaMobile')?.addEventListener('click', copyToWhatsApp);
+
+            let toastTimeout;
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                toast.classList.remove('translate-y-24', 'scale-95', 'opacity-0');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('translate-y-24', 'scale-95', 'opacity-0');
+                }, 3000);
+            }
+
+            [
+                els.volumeInput, els.volumeUnit,
+                els.densityInput, els.densityUnit,
+                els.cementRatio, els.sandRatio,
+                els.bestonPercentInput,
+                els.foamAgentLiters, els.foamDilutionRatio,
+                els.cementBagWeight, els.sandBulkDensity
+            ].forEach(input => {
+                if (!input) return;
+                input.addEventListener('input', window.calculateAll);
+                input.addEventListener('change', window.calculateAll);
+            });
+
+            els.qcMortarInput.addEventListener('input', evaluateMortarQC);
+            els.qcFinalInput.addEventListener('input', evaluateFinalQC);
+
+            const now = new Date();
+            if (els.printTimestamp) {
+                els.printTimestamp.textContent = `Dicetak: ${now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })} ${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+            }
+
+            window.updateWaterSlider(50);
+            updateMixingProgress();
+        });
+    </script>
+</body>
+</html>
